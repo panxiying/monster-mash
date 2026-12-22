@@ -1,0 +1,66 @@
+:root {
+  color-scheme: light;
+  --ink: #1d2a33;
+  --paper: #f4efe6;
+  --panel: #fffaf3;
+  --line: #d7cbb8;
+  --accent: #c4512c;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  align-items: end;
+  padding: 18px 22px 8px;
+}
+
+h1 { margin: 0 0 4px; font-size: 28px; }
+p { margin: 0; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+button {
+  border: 1px solid var(--line);
+  background: white;
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+button.active, button:hover { border-color: var(--accent); color: var(--accent); }
+
+main {
+  display: grid;
+  grid-template-columns: 800px 1fr;
+  gap: 18px;
+  padding: 12px 22px 24px;
+}
+
+canvas {
+  width: 800px;
+  height: 600px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  touch-action: none;
+}
+
+aside {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px 18px;
+}
+
+#status { margin-top: 16px; font-weight: 600; }

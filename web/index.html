@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Monster Mash Python</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>Monster Mash Python</h1>
+        <p>画出闭合轮廓，膨胀成三维模型，再用控制点摆姿势。</p>
+      </div>
+      <div class="actions">
+        <button id="drawBtn" class="active">绘制</button>
+        <button id="behindBtn">画到后面</button>
+        <button id="inflateBtn">膨胀</button>
+        <button id="animateBtn">动画</button>
+        <button id="recordBtn">录制</button>
+        <button id="exportObjBtn">导出 OBJ</button>
+        <button id="exportGlbBtn">导出 GLB</button>
+        <button id="clearBtn">清空</button>
+      </div>
+    </header>
+    <main>
+      <canvas id="canvas" width="800" height="600"></canvas>
+      <aside>
+        <h2>用法</h2>
+        <ol>
+          <li>左键拖动画出部件。终点离起点较远时，会自动补一条连接边并缝到已有区域上。</li>
+          <li>「画到后面」把新部件放到已有图层后面。</li>
+          <li>点「膨胀」生成三维网格。</li>
+          <li>进入动画后单击网格添加控制点，拖动控制点摆姿势。</li>
+        </ol>
+        <p id="status">准备绘制。</p>
+      </aside>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>

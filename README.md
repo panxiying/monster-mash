@@ -1,58 +1,58 @@
-# Monster Mash: New Sketch-Based Modeling and Animation Tool
+# Monster Mash Python
 
-## Introduction
+这是 [google/monster-mash](https://github.com/google/monster-mash) 的 Python 版本。原项目由 Dvorožňák 等人发表于 ACM Transactions on Graphics 39(6):214，并在 SIGGRAPH Asia 2020 展示。
 
-This is the open-source version of Monster Mash.
+用户在二维平面上画出角色部件，程序把这些区域膨胀成可变形的三维网格，再通过控制点摆姿势和录制动画。最终结果是顶点动画网格，可以导出为 OBJ 或 GLB。它不生成骨骼，也不生成蒙皮权重。
 
-Monster Mash is a new sketch-based modeling and animation tool that allows you to quickly sketch a character, inflate it into 3D, and promptly animate it. You can perform all interactions in the sketching plane. No 3D manipulation is required.
+## 和原版的关系
 
-The web demo (http://MonsterMash.zone) and its source code that is available here accompanies a paper **Dvorožňák et al.: Monster Mash: A Single-View Approach to Casual 3D Modeling and Animation** published in ACM Transactions on Graphics 39(6):214 and presented at SIGGRAPH Asia 2020 conference. (See the [project page](https://dcgi.fel.cvut.cz/home/sykorad/monster_mash) for more details.)
+原仓库是 C++、SDL 和 Emscripten 实现。这个版本用 Python 重写了同一条流程：
 
-The demo uses a combination of web technologies (mainly for UI) and C++ code.
+1. 把笔画变成有前后顺序的二维区域。
+2. 开口笔画自动补上连接边，并缝到重叠的已有区域上。
+3. 为每个区域建立正反两面网格，轮廓固定在绘图平面上。
+4. 求解 Poisson 方程并做平方根整形，得到圆润截面。
+5. 用 as-rigid-as-possible 变形跟随控制点，并按图层把重叠部件沿深度分开。
+6. 导出当前帧 OBJ / GLB，或把录制结果导出为 OBJ 序列。
 
-Disclaimer: This is not an officially supported Google product.
+原仓库中的 `src` 代码采用 Apache License 2.0。这个 Python 版本沿用同一许可证。区域网格构建参考了原项目使用的 CTU `ir3d-utils` 流程，该部分原许可证为 MIT。
 
-## License
+## 安装
 
-The source code in the "src" directory is licensed under Apache License, Version 2.0. See the LICENSE file for more details. Note that third party code located in the "third_party" directory may be licensed under more restrictive licenses.
+需要 Python 3.9 或更新版本。
 
-## Building
+```bash
+pip install -r requirements.txt
+```
 
-This project uses CMake (https://cmake.org) for building. Some third party libraries are not part of this repository and must be installed in advance:
-* SDL library v. 2.0 (https://www.libsdl.org).
-* Triangle library (https://www.cs.cmu.edu/~quake/triangle.html): Before compiling the project, please download the source code of the library and place it in the "third_party/triangle" directory. Please check the license of the Triangle library before doing so.
+## 使用
 
-You can build the complete web application using emscripten (https://emscripten.org/), or a simplified desktop version (i.e., only a canvas without a web-based UI) using clang (https://clang.llvm.org/) or gcc (https://gcc.gnu.org/).
+打开编辑器：
 
-### Building on Linux
+```bash
+python -m monster_mash serve
+```
 
-#### Instructions for building on Ubuntu 20.04
+浏览器访问 `http://127.0.0.1:8765`。
 
-* Download and install the necessary dependencies by running:
-  ```
-  sudo apt-get install build-essential cmake libsdl2-dev wget unzip git python3
-  ```
-  *(You can remove `python3` if you only want the desktop version.)*
-* Clone this repository into your home directory and change directory to the repo:
-  ```
-  git clone https://github.com/google/monster-mash.git ~/monster-mash && cd ~/monster-mash
-  ```
-* Download the Triangle library and unzip it into the appropriate directory:
-  ```
-  wget http://www.netlib.org/voronoi/triangle.zip && unzip triangle.zip -d third_party/triangle
-  ```
-* *(Skip if you only want the desktop version.)* Download and install emscripten by following instructions on https://emscripten.org/docs/getting_started/downloads.html
-* Create a directory for building and change to it:
-  ```
-  mkdir -p ./build/Release && cd ./build/Release
-  ```
-* Build the project:
-  * For the complete web version, build the project using emscripten:
-    ```
-    cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=PATH_TO_EMSDK/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake ../../src && make
-    ```
-    (Replace PATH_TO_EMSDK with the path to your emsdk directory.)
-  * For the desktop version, build the project using clang/gcc:
-    ```
-    cmake -DCMAKE_BUILD_TYPE=Release ../../src && make
-    ```
+- 左键拖动画部件。
+- 「画到后面」把新部件放到已有图层后面。
+- 「膨胀」生成三维模型。
+- 进入动画后，单击网格添加控制点并拖动。
+- 「录制」保存拖动过程，「导出 OBJ / GLB」写出当前模型。
+
+生成内置示例角色：
+
+```bash
+python -m monster_mash demo -o examples/demo.obj --glb examples/demo.glb
+```
+
+## 测试
+
+```bash
+python -m unittest tests.test_pipeline
+```
+
+## 说明
+
+这是可运行的 Python 重写，交互和数值细节与原 C++ 实现并不逐项相同。原版还包含纹理绘制、工程压缩包、模板图和基于 morph target 的动画 GLB。当前版本先覆盖草图、膨胀、分层变形、控制点动画和网格导出。
